@@ -1,21 +1,24 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:api/model.dart';
-import 'package:api/services.dart';
+import 'package:your_app_name/services.dart';
 
-class UserProvider with ChangeNotifier {
-  List<User>? _users;
-  bool _isLoading = false;
+class LoginProvider with ChangeNotifier {
+  bool isLoading = false;
+  final LoginApi _loginApi = LoginApi();
 
-  List<User>? get users => _users;
-  bool get isLoading => _isLoading;
-
-  Future<void> fetchUsers() async {
-    _isLoading = true;
+  Future<void> login(String email, String password) async {
+    isLoading = true;
     notifyListeners();
 
-    _users = await ApiServices().getModel();
+    try {
+      final response = await _loginApi.login(email, password);
+      isLoading = false;
+      notifyListeners();
 
-    _isLoading = false;
-    notifyListeners();
+    } catch (e) {
+      isLoading = false;
+      notifyListeners();
+      print('Error: $e');
+    }
   }
 }
